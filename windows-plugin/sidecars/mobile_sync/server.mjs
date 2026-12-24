@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { AntigravityStore, PATHS } from "./antigravity_store.mjs";
 import { startPeerDiscovery } from "./peer_discovery.mjs";
+import { createPluginUpdater } from "./plugin_updater.mjs";
 import { generateQrSvg } from "./qr.mjs";
 import { attachWebSocketServer } from "./ws.mjs";
 
@@ -15,6 +16,12 @@ const BRIDGE_PORT = Number(process.env.ANTIGRAVITY_MOBILE_SYNC_PORT || process.e
 const SIDECAR_WEB_PORT = Number(process.env.ANTIGRAVITY_SIDECAR_WEB_PORT || 0);
 
 const store = new AntigravityStore();
+const pluginRoot = path.resolve(__dirname, "..", "..");
+const pluginUpdater = createPluginUpdater({
+  pluginRoot,
+  onEvent: (type, msg) => store.pushEvent(type, msg),
+});
+pluginUpdater.startAutoUpdater();
 const discovery = startPeerDiscovery({
   bridgePort: BRIDGE_PORT,
   getLanIps: () => store.getLanIpv4Addresses(),
@@ -549,6 +556,14 @@ async function handleRequest(req, res, isSidecarListener = false) {
 
     if (req.method === "GET" && pathname === "/api/usage") {
       return sendJson(res, 200, store.getUsageSummary());
+    }
+
+    if (req.method === "GET" && pathname === "/api/plugin/update-status") {
+      return sendJson(res, 200, await pluginUpdater.checkLatest());
+    }
+
+    if (req.method === "POST" && pathname === "/api/plugin/update") {
+      return sendJson(res, 200, await pluginUpdater.applyUpdate({ autoRestart: true }));
     }
 
     if (req.method === "POST" && pathname === "/api/system/power") {
