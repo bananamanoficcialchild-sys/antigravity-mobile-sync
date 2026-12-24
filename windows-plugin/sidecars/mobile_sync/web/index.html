@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antigravity Mobile Sync</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <img src="./logo.png" alt="Antigravity" class="logo" />
+        <div>
+          <h1>Antigravity Mobile Sync</h1>
+          <p class="subtitle">Windows ↔ Android &amp; Multi-PC Project Sync</p>
+        </div>
+      </div>
+      <span id="statusBadge" class="badge online">Bridge Active</span>
+    </header>
+
+    <section class="card qr-card">
+      <div class="qr-box">
+        <img id="qrImg" src="./api/pairing/qr.svg" alt="Pairing QR Code" />
+      </div>
+      <div class="qr-details">
+        <div class="label">Pairing Code</div>
+        <div class="code-row">
+          <code id="pairingCode" class="pairing-code">----</code>
+          <button id="copyCodeBtn" class="btn secondary">Copy</button>
+          <button id="rotateCodeBtn" class="btn secondary">Rotate</button>
+        </div>
+
+        <div class="label" style="margin-top: 12px;">LAN Bridge Endpoints</div>
+        <ul id="lanList" class="lan-list"></ul>
+
+        <div class="toggles">
+          <label class="toggle-row">
+            <input type="checkbox" id="autoApproveToggle" />
+            <span>Instant Auto-Approve (10 min window)</span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="remoteApprovalToggle" />
+            <span>Gate risky tools for Android Approve/Deny</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Other Antigravity PCs (Project &amp; Chat Sync) <span id="peersCount" class="pill">0</span></h2>
+      <p class="hint">Link another Antigravity computer on your Wi-Fi or Tailscale to share projects and conversations across PCs and Android.</p>
+      <div id="nearbyList" class="nearby-wrap"></div>
+      <div class="peer-form">
+        <input id="peerUrlInput" type="url" placeholder="Other PC URL (e.g. http://192.168.10.22:47920)" />
+        <input id="peerCodeInput" type="text" placeholder="Pairing Code" style="max-width: 140px;" />
+        <input id="peerNameInput" type="text" placeholder="PC Name (optional)" style="max-width: 160px;" />
+        <button id="linkPeerBtn" class="btn primary">Link PC</button>
+      </div>
+      <div id="peerStatus" class="hint" style="margin-top: 8px;"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top: 8px;">
+        <span class="label" style="margin:0;">Linked PCs</span>
+        <button id="syncPeersBtn" class="btn secondary">Sync All Now</button>
+      </div>
+      <div id="peersList" class="list-empty" style="margin-top:6px;">No other Antigravity PCs linked yet.</div>
+    </section>
+
+    <section class="card">
+      <h2>Remote Access URL (Tailscale / Cloudflare Tunnel)</h2>
+      <p class="hint">Optional HTTPS/WSS URL for away-from-home access outside local Wi-Fi.</p>
+      <div class="input-row">
+        <input id="remoteUrlInput" type="url" placeholder="https://my-pc.tailnet.ts.net:47920" />
+        <button id="saveRemoteBtn" class="btn primary">Save</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Pending Pairing Requests <span id="pendingCount" class="pill">0</span></h2>
+      <div id="pendingList" class="list-empty">No pending requests. Scan the QR code from the Android app.</div>
+    </section>
+
+    <section class="card">
+      <h2>Paired Devices <span id="pairedCount" class="pill">0</span></h2>
+      <div id="pairedList" class="list-empty">No paired devices yet.</div>
+    </section>
+
+    <section class="card">
+      <h2>Live Sync Activity</h2>
+      <ul id="eventsList" class="events-list"></ul>
+    </section>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
