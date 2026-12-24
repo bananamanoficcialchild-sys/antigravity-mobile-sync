@@ -1,0 +1,49 @@
+{
+  "antigravity-mobile-sync": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node hooks/notify-bridge.mjs",
+        "timeout": 5
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node hooks/notify-bridge.mjs",
+        "timeout": 5
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "run_command|write_file|edit_file|browser_.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node hooks/notify-bridge.mjs --pre-tool",
+            "timeout": 50
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node hooks/notify-bridge.mjs",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node hooks/notify-bridge.mjs",
+        "timeout": 5
+      }
+    ]
+  }
+}
