@@ -1,0 +1,11 @@
+{
+  "name": "antigravity-mobile-sync",
+  "displayName": "Antigravity Mobile Sync",
+  "description": "Real-time bidirectional sync bridge between Google Antigravity on Windows and the Google Antigravity Android app over LAN WebSocket or remote tunnel URL, including live transcripts, artifacts, subagents, schedules, customizations, and remote tool approvals.",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "Show the Antigravity Mobile Sync QR code and pairing status",
+    "List all paired Android mobile devices and connection URLs",
+    "Send a push notification to my connected Android phone"
+  ]
+}
