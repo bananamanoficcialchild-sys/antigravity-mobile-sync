@@ -208,6 +208,92 @@ export class AntigravityStore {
     return "";
   }
 
+  #findCloudflaredBin() {
+    const candidates = [
+      "C:\\Program Files (x86)\\cloudflared\\cloudflared.exe",
+      "C:\\Program Files\\cloudflared\\cloudflared.exe",
+      "cloudflared",
+    ];
+    for (const c of candidates) {
+      if (c === "cloudflared" || fs.existsSync(c)) return c;
+    }
+    return "";
+  }
+
+  async ensureCloudflareTunnel(port) {
+    const existing = this.getLiveCloudflareUrl();
+    if (existing) {
+      try {
+        const r = await fetch(`${existing}/health`, { signal: AbortSignal.timeout(2500) });
+        if (r.ok) {
+          if (this.state.remoteUrl !== existing) {
+            this.setRemoteUrl(existing);
+          }
+          return existing;
+        }
+      } catch {
+        // existing URL unreachable; launch a fresh tunnel below
+      }
+    }
+
+    if (this._tunnelPromise) return this._tunnelPromise;
+
+    this._tunnelPromise = (async () => {
+      const cfBin = this.#findCloudflaredBin();
+      if (!cfBin) return existing;
+      const cfLog = path.join(os.tmpdir(), "cloudflared_mobile_sync.log");
+      try {
+        if (this._tunnelProc && !this._tunnelProc.killed) {
+          try { this._tunnelProc.kill(); } catch { /* ignore */ }
+        }
+        const logStream = fs.createWriteStream(cfLog, { flags: "w" });
+        const proc = spawn(
+          cfBin,
+          ["tunnel", "--no-autoupdate", "--url", `http://127.0.0.1:${port}`],
+          { stdio: ["ignore", "pipe", "pipe"], windowsHide: true, detached: true }
+        );
+        this._tunnelProc = proc;
+        proc.unref();
+
+        const foundUrl = await new Promise((resolve) => {
+          let buf = "";
+          let settled = false;
+          const finish = (val) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            resolve(val);
+          };
+          const timer = setTimeout(() => finish(""), 15000);
+          const onChunk = (chunk) => {
+            const s = chunk.toString("utf8");
+            logStream.write(s);
+            buf += s;
+            const m = buf.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/i);
+            if (m) finish(m[0]);
+          };
+          proc.stdout.on("data", onChunk);
+          proc.stderr.on("data", onChunk);
+          proc.on("error", () => finish(""));
+          proc.on("exit", () => finish(""));
+        });
+
+        if (foundUrl) {
+          this.setRemoteUrl(foundUrl);
+          this.pushEvent("tunnel_started", `Cloudflare tunnel live: ${foundUrl}`);
+          return foundUrl;
+        }
+      } catch {
+        // ignore tunnel launch failure
+      }
+      return existing;
+    })().finally(() => {
+      this._tunnelPromise = null;
+    });
+
+    return this._tunnelPromise;
+  }
+
   getPairingInfo(port) {
     const lanIps = this.getLanIpv4Addresses();
     const lanUrls = lanIps.map((x) => `http://${x.address}:${port}`);
