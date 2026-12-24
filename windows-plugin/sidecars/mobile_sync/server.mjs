@@ -150,9 +150,11 @@ async function handleRequest(req, res, isSidecarListener = false) {
         return sendJson(res, 404, { error: "Logo not found" });
       }
       if (req.method === "GET" && pathname === "/api/pairing/info") {
+        await store.ensureCloudflareTunnel(BRIDGE_PORT);
         return sendJson(res, 200, store.getPairingInfo(BRIDGE_PORT));
       }
       if (req.method === "GET" && pathname === "/api/pairing/qr.svg") {
+        await store.ensureCloudflareTunnel(BRIDGE_PORT);
         const info = store.getPairingInfo(BRIDGE_PORT);
         const svg = generateQrSvg(info.qrPayload);
         return sendText(res, 200, svg, "image/svg+xml; charset=utf-8");
