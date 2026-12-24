@@ -1,3 +1,4 @@
+import { spawn } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -548,6 +549,33 @@ async function handleRequest(req, res, isSidecarListener = false) {
 
     if (req.method === "GET" && pathname === "/api/usage") {
       return sendJson(res, 200, store.getUsageSummary());
+    }
+
+    if (req.method === "POST" && pathname === "/api/system/power") {
+      const body = await readJsonBody(req);
+      const action = String(body?.action || "").trim().toLowerCase();
+      if (!["shutdown", "stop_antigravity", "stop_tunnel"].includes(action)) {
+        return sendJson(res, 400, { ok: false, error: "Invalid power action" });
+      }
+      store.pushEvent("power_action", `Remote power action requested: ${action}`);
+      sendJson(res, 200, { ok: true, action });
+      setTimeout(() => {
+        try {
+          if (action === "stop_tunnel" || action === "stop_antigravity" || action === "shutdown") {
+            spawn("taskkill", ["/IM", "cloudflared.exe", "/F"], { windowsHide: true, detached: true, stdio: "ignore" }).unref();
+            store.setRemoteUrl("");
+          }
+          if (action === "stop_antigravity") {
+            spawn("taskkill", ["/IM", "Antigravity.exe", "/F"], { windowsHide: true, detached: true, stdio: "ignore" }).unref();
+          }
+          if (action === "shutdown") {
+            spawn("shutdown", ["/s", "/t", "5"], { windowsHide: true, detached: true, stdio: "ignore" }).unref();
+          }
+        } catch {
+          // ignore
+        }
+      }, 400);
+      return;
     }
 
     if (req.method === "GET" && pathname === "/api/mentions") {
