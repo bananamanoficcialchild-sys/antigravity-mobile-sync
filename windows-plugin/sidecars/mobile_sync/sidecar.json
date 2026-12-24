@@ -1,0 +1,22 @@
+{
+  "command": "node",
+  "args": ["server.mjs"],
+  "env": {},
+  "restart_policy": "always",
+  "display_name": "Mobile Sync",
+  "description": "Live sync bridge, QR code pairing, and device manager for Google Antigravity on Android.",
+  "has_web_ui": true,
+  "agent_permissions": {
+    "allows_user_interactions": true
+  },
+  "ui_config": {
+    "display_name": "Mobile Sync",
+    "views": [
+      {
+        "path": "/",
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
+        "title": "Mobile Sync"
+      }
+    ]
+  }
+}
