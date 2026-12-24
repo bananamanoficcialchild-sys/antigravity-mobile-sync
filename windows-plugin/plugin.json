@@ -1,5 +1,6 @@
 {
   "name": "antigravity-mobile-sync",
+  "version": "1.0.4",
   "displayName": "Antigravity Mobile Sync",
   "description": "Real-time bidirectional sync bridge between Google Antigravity on Windows and the Google Antigravity Android app over LAN WebSocket or remote tunnel URL, including live transcripts, artifacts, subagents, schedules, customizations, and remote tool approvals.",
   "logo": "assets/logo.png",
