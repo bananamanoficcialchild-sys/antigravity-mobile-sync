@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "antigravity-mobile-sync": {
+      "command": "node",
+      "args": [
+        "mcp/mobile-sync-mcp.mjs"
+      ]
+    }
+  }
+}
